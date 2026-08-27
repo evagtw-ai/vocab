@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幼稚園詞彙在家練習</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+        }
+        body {
+            background-color: #fff8e6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 8px 24px #00000022;
+            text-align: center;
+        }
+        .title {
+            font-size: 28px;
+            color:#ff7043;
+            margin-bottom:40px;
+            font-weight:bold;
+        }
+        .home-buttons{
+            display:flex;
+            gap:24px;
+            justify-content:center;
+        }
+        .btn-home{
+            padding:22px 32px;
+            font-size:22px;
+            border:none;
+            border-radius:16px;
+            color:white;
+            cursor:pointer;
+            font-weight:bold;
+        }
+        .btn-cantonese{
+            background:#42a5f5;
+        }
+        .btn-english{
+            background:#66bb6a;
+        }
+        .word-card{
+            font-size:48px;
+            font-weight:bold;
+            margin:40px 0;
+            color:#333;
+        }
+        .btn-read{
+            background:#ffb74d;
+            border:none;
+            padding:16px 40px;
+            font-size:22px;
+            border-radius:14px;
+            color:white;
+            font-weight:bold;
+            cursor:pointer;
+        }
+        .btn-next{
+            background:#7e57c2;
+            border:none;
+            padding:16px 40px;
+            font-size:22px;
+            border-radius:14px;
+            color:white;
+            font-weight:bold;
+            cursor:pointer;
+            margin-top:16px;
+        }
+        .btn-back-home{
+            background:#ef5350;
+            border:none;
+            padding:14px 30px;
+            font-size:18px;
+            border-radius:12px;
+            color:white;
+            cursor:pointer;
+            margin-top:30px;
+        }
+        .tip-text{
+            font-size:20px;
+            color:#555;
+            margin:24px 0;
+        }
+        .page{
+            display:none;
+        }
+        .page.active{
+            display:block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 首頁 -->
+    <div id="pageHome" class="page active">
+        <div class="title">🎓 幼稚園詞彙練習</div>
+        <div class="home-buttons">
+            <button class="btn-home btn-cantonese" onclick="startLearn('zh')">中文<br>(廣東話)</button>
+            <button class="btn-home btn-english" onclick="startLearn('en')">English<br>(English)</button>
+        </div>
+    </div>
+
+    <!-- 學習頁 -->
+    <div id="pageLearn" class="page">
+        <div class="title">📖 詞彙學習</div>
+        <div class="word-card" id="showWord"></div>
+        <button class="btn-read" onclick="playVoice()">🔊 讀出詞彙</button>
+        <br>
+        <button class="btn-next" onclick="getNextWord()">➡️ 下一詞</button>
+        <br>
+        <button class="btn-back-home" onclick="goHome()">🏠 返回首頁</button>
+    </div>
+
+    <!-- 全部學完頁 -->
+    <div id="pageFinish" class="page">
+        <div class="title">🎉 學完啦！</div>
+        <div class="tip-text">本輪所有詞彙已經全部學習完畢</div>
+        <button class="btn-back-home" onclick="goHome()">🏠 返回首頁</button>
+    </div>
+</div>
+
+<script>
+//詞彙庫
+const wordZh = [
+    "位","每天","運動場","一起","放假","親切","常常","講故事","照顧","做飯",
+    "還","而且","每次","體育課","都","表現","得","就是","各種各樣","所有",
+    "它","有益","甜","交通燈","綠燈","暖爐","伸進","手指","電源插頭",
+    "注意","安全","重要","遊玩","美麗","送","給","後天"
+];
+const wordEn = [
+    "about", "after", "alligator", "flower", "thing"
+];
+
+let currentLang = 'zh';
+let remainList = [];
+let currentWord = "";
+
+//頁面切換
+function showPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+//開始學習
+function startLearn(lang){
+    currentLang = lang;
+    if(lang === 'zh'){
+        remainList = [...wordZh];
+    }else{
+        remainList = [...wordEn];
+    }
+    getNextWord();
+    showPage('pageLearn');
+}
+
+//取得隨機下一個詞
+function getNextWord(){
+    if(remainList.length <=0){
+        showPage('pageFinish');
+        return;
+    }
+    const idx = Math.floor(Math.random() * remainList.length);
+    currentWord = remainList.splice(idx,1)[0];
+    document.getElementById('showWord').innerText = currentWord;
+}
+
+//播放語音
+function playVoice(){
+    window.speechSynthesis.cancel();
+    let utter = new SpeechSynthesisUtterance(currentWord);
+    if(currentLang === 'zh'){
+        //廣東話
+        utter.lang = 'zh-HK';
+    }else{
+        utter.lang = 'en-US';
+    }
+    window.speechSynthesis.speak(utter);
+}
+
+//返回首頁
+function goHome(){
+    remainList = [];
+    currentWord = "";
+    showPage('pageHome');
+}
+</script>
+</body>
+</html>
