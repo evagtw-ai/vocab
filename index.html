@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>每日詞彙</title>
+    <title>幼稚園詞彙在家練習</title>
     <style>
         * {
             margin: 0;
@@ -71,7 +71,7 @@
         /* 底部三個按鈕橫排 */
         .button-row{
             display:flex;
-            justify-content: space‑between;
+            justify-content: space-between;
             gap:12px;
             margin-top:32px;
         }
@@ -111,23 +111,23 @@
 <div class="container">
     <!-- 首頁 -->
     <div id="pageHome" class="page active">
-        <div class="title">🎓每日練習</div>
+        <div class="title">🎓 幼稚園詞彙練習</div>
         <div class="home-buttons">
-            <button class="btn-home btn-cantonese" onclick="startLearn('zh')">中文</button>
-            <button class="btn-home btn-english" onclick="startLearn('en')">English</button>
+            <button class="btn-home btn-cantonese" onclick="startLearn('zh')">中文<br>(廣東話)</button>
+            <button class="btn-home btn-english" onclick="startLearn('en')">English<br>(English)</button>
         </div>
     </div>
 
     <!-- 學習頁 -->
     <div id="pageLearn" class="page">
-        <div class="title">📖 每日練習</div>
+        <div class="title">📖 詞彙學習</div>
         <div class="word-card" id="showWord"></div>
         <!-- 喇叭按鈕獨立一行 -->
         <button class="btn-speaker" onclick="playVoice()">🔊</button>
-        <!-- 並排三顆按鈕：上一題｜退出｜下一題 -->
+        <!-- 並排三顆按鈕：上一題｜退出｜下一題，退出改用紅色X -->
         <div class="button-row">
             <button class="ctrl-btn btn-back" onclick="prevWord()">⬅️ back</button>
-            <button class="ctrl-btn btn-exit" onclick="goHome()">⏹ close</button>
+            <button class="ctrl-btn btn-exit" onclick="goHome()">❌ close</button>
             <button class="ctrl-btn btn-next" onclick="getNextWord()">➡️ next</button>
         </div>
     </div>
@@ -136,7 +136,7 @@
     <div id="pageFinish" class="page">
         <div class="title">🎉 學完啦！</div>
         <div class="tip-text">本輪所有詞彙已經全部學習完畢</div>
-        <button class="ctrl-btn btn-exit" onclick="goHome()">🏠 返回首頁</button>
+        <button class="ctrl-btn btn-exit" onclick="goHome()">❌ 返回首頁</button>
     </div>
 </div>
 
@@ -201,9 +201,11 @@ function playVoice(){
     window.speechSynthesis.cancel();
     let utter = new SpeechSynthesisUtterance(currentWord);
     if(currentLang === 'zh'){
-        utter.lang = 'zh‑HK'; //廣東話
+        //中文：廣東話 zh‑HK
+        utter.lang = 'zh‑HK';
     }else{
-        utter.lang = 'en‑GB'; //切換英式英文讀音，參考flashcard配置
+        //英文：Google翻譯常用 en‑US (Google TTS標準語言代碼)
+        utter.lang = 'en‑US';
     }
     window.speechSynthesis.speak(utter);
 }
