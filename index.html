@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>幼稚園詞彙在家練習</title>
+    <title>每日詞彙</title>
     <style>
         * {
             margin: 0;
@@ -60,36 +60,39 @@
             margin:40px 0;
             color:#333;
         }
-        .btn-read{
-            background:#ffb74d;
+        /* 喇叭按鈕：無背景，只圖標 */
+        .btn-speaker{
+            background:transparent;
             border:none;
-            padding:16px 40px;
+            font-size:52px;
+            cursor:pointer;
+            padding:8px 20px;
+        }
+        /* 底部三個按鈕橫排 */
+        .button-row{
+            display:flex;
+            justify-content: space‑between;
+            gap:12px;
+            margin-top:32px;
+        }
+        .ctrl-btn{
+            flex:1;
+            padding:16px 8px;
             font-size:22px;
+            border:none;
             border-radius:14px;
             color:white;
             font-weight:bold;
             cursor:pointer;
+        }
+        .btn-back{
+            background:#5c6bc0;
+        }
+        .btn-exit{
+            background:#ef5350;
         }
         .btn-next{
-            background:#7e57c2;
-            border:none;
-            padding:16px 40px;
-            font-size:22px;
-            border-radius:14px;
-            color:white;
-            font-weight:bold;
-            cursor:pointer;
-            margin-top:16px;
-        }
-        .btn-back-home{
-            background:#ef5350;
-            border:none;
-            padding:14px 30px;
-            font-size:18px;
-            border-radius:12px;
-            color:white;
-            cursor:pointer;
-            margin-top:30px;
+            background:#26a69a;
         }
         .tip-text{
             font-size:20px;
@@ -108,29 +111,32 @@
 <div class="container">
     <!-- 首頁 -->
     <div id="pageHome" class="page active">
-        <div class="title">🎓 幼稚園詞彙練習</div>
+        <div class="title">🎓每日練習</div>
         <div class="home-buttons">
-            <button class="btn-home btn-cantonese" onclick="startLearn('zh')">中文<br>(廣東話)</button>
-            <button class="btn-home btn-english" onclick="startLearn('en')">English<br>(English)</button>
+            <button class="btn-home btn-cantonese" onclick="startLearn('zh')">中文</button>
+            <button class="btn-home btn-english" onclick="startLearn('en')">English</button>
         </div>
     </div>
 
     <!-- 學習頁 -->
     <div id="pageLearn" class="page">
-        <div class="title">📖 詞彙學習</div>
+        <div class="title">📖 每日練習</div>
         <div class="word-card" id="showWord"></div>
-        <button class="btn-read" onclick="playVoice()">🔊 讀出詞彙</button>
-        <br>
-        <button class="btn-next" onclick="getNextWord()">➡️ 下一詞</button>
-        <br>
-        <button class="btn-back-home" onclick="goHome()">🏠 返回首頁</button>
+        <!-- 喇叭按鈕獨立一行 -->
+        <button class="btn-speaker" onclick="playVoice()">🔊</button>
+        <!-- 並排三顆按鈕：上一題｜退出｜下一題 -->
+        <div class="button-row">
+            <button class="ctrl-btn btn-back" onclick="prevWord()">⬅️ back</button>
+            <button class="ctrl-btn btn-exit" onclick="goHome()">⏹ close</button>
+            <button class="ctrl-btn btn-next" onclick="getNextWord()">➡️ next</button>
+        </div>
     </div>
 
     <!-- 全部學完頁 -->
     <div id="pageFinish" class="page">
         <div class="title">🎉 學完啦！</div>
         <div class="tip-text">本輪所有詞彙已經全部學習完畢</div>
-        <button class="btn-back-home" onclick="goHome()">🏠 返回首頁</button>
+        <button class="ctrl-btn btn-exit" onclick="goHome()">🏠 返回首頁</button>
     </div>
 </div>
 
@@ -148,6 +154,7 @@ const wordEn = [
 
 let currentLang = 'zh';
 let remainList = [];
+let historyList = []; //記錄已看過詞，用於上一題
 let currentWord = "";
 
 //頁面切換
@@ -164,6 +171,7 @@ function startLearn(lang){
     }else{
         remainList = [...wordEn];
     }
+    historyList = [];
     getNextWord();
     showPage('pageLearn');
 }
@@ -174,8 +182,17 @@ function getNextWord(){
         showPage('pageFinish');
         return;
     }
+    if(currentWord) historyList.push(currentWord);
     const idx = Math.floor(Math.random() * remainList.length);
     currentWord = remainList.splice(idx,1)[0];
+    document.getElementById('showWord').innerText = currentWord;
+}
+
+//上一題
+function prevWord(){
+    if(historyList.length ===0) return;
+    remainList.unshift(currentWord);
+    currentWord = historyList.pop();
     document.getElementById('showWord').innerText = currentWord;
 }
 
@@ -184,10 +201,9 @@ function playVoice(){
     window.speechSynthesis.cancel();
     let utter = new SpeechSynthesisUtterance(currentWord);
     if(currentLang === 'zh'){
-        //廣東話
-        utter.lang = 'zh-HK';
+        utter.lang = 'zh‑HK'; //廣東話
     }else{
-        utter.lang = 'en-US';
+        utter.lang = 'en‑GB'; //切換英式英文讀音，參考flashcard配置
     }
     window.speechSynthesis.speak(utter);
 }
@@ -195,6 +211,7 @@ function playVoice(){
 //返回首頁
 function goHome(){
     remainList = [];
+    historyList = [];
     currentWord = "";
     showPage('pageHome');
 }
