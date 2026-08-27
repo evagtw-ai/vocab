@@ -124,7 +124,7 @@
 
     <!-- 學習頁 -->
     <div id="pageLearn" class="page">
-        <div class="title">📖 每日學習</div>
+        <div class="title">📖 每日練習</div>
         <div class="word-card" id="showWord"></div>
         <button class="btn-speaker" id="speakerBtn" onclick="playVoice()">🔊</button>
         <div class="button-row">
@@ -202,18 +202,18 @@ function prevWord(){
     document.getElementById('showWord').innerText = currentWord;
 }
 
-//播放總入口
+//播放語音
 function playVoice(){
     speakerBtn.disabled = true;
     if(currentLang === 'zh'){
-        // 回滾簡單版粵語 web speech（第一版邏輯）
+        //原版簡單粵語發音
         window.speechSynthesis.cancel();
         let utter = new SpeechSynthesisUtterance(currentWord);
-        utter.lang = 'zh-HK';
+        utter.lang = 'zh‑HK';
         utter.onend = ()=>{ speakerBtn.disabled = false; };
         window.speechSynthesis.speak(utter);
     }else{
-        //英文：有道TTS音頻接口，靜態頁可直接播放
+        //英文：有道線上TTS讀音，網絡播放標準英文發音
         const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(currentWord)}&type=1`;
         audioEl.src = url;
         audioEl.play();
