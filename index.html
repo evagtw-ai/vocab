@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>每日詞彙</title>
+    <title>每日練習</title>
     <style>
         * {
             margin: 0;
@@ -68,6 +68,10 @@
             cursor:pointer;
             padding:8px 20px;
         }
+        .btn-speaker:disabled{
+            opacity:0.4;
+            cursor:not-allowed;
+        }
         /* 底部三個按鈕橫排 */
         .button-row{
             display:flex;
@@ -122,9 +126,7 @@
     <div id="pageLearn" class="page">
         <div class="title">📖 每日學習</div>
         <div class="word-card" id="showWord"></div>
-        <!-- 喇叭按鈕獨立一行 -->
-        <button class="btn-speaker" onclick="playVoice()">🔊</button>
-        <!-- 並排三顆按鈕：上一題｜退出｜下一題，退出改用紅色X -->
+        <button class="btn-speaker" id="speakerBtn" onclick="playVoice()">🔊</button>
         <div class="button-row">
             <button class="ctrl-btn btn-back" onclick="prevWord()">⬅️ back</button>
             <button class="ctrl-btn btn-exit" onclick="goHome()">❌ close</button>
@@ -139,6 +141,8 @@
         <button class="ctrl-btn btn-exit" onclick="goHome()">❌ 返回首頁</button>
     </div>
 </div>
+
+<audio id="ttsAudio">
 
 <script>
 //詞彙庫
@@ -156,67 +160,9 @@ let currentLang = 'zh';
 let remainList = [];
 let historyList = [];
 let currentWord = "";
+const audioEl = document.getElementById('ttsAudio');
+const speakerBtn = document.getElementById('speakerBtn');
 
-//發音相關全域變數
-let globalVoiceList = [];
-let audioPlaying = false;
-
-//載入系統語音列表
-function loadVoices(){
-    globalVoiceList = window.speechSynthesis.getVoices();
-}
-window.speechSynthesis.onvoiceschanged = loadVoices;
-loadVoices();
-
-// ========== 重構粵語中文發音函數 ==========
-function playCnVoice(text) {
-  if (!text || audioPlaying || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  audioPlaying = true;
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "zh-HK";
-  utter.rate = 0.95;
-  utter.pitch = 1;
-  utter.volume = 1;
-  //優先選粵語音色
-  const cantoneseVoice = globalVoiceList.find(v => v.lang.startsWith("zh-HK"));
-  if (cantoneseVoice) utter.voice = cantoneseVoice;
-  document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = true);
-  utter.onend = () => {
-    audioPlaying = false;
-    document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = false);
-  };
-  window.speechSynthesis.speak(utter);
-}
-
-//英式英語發音
-function playEnVoice(text) {
-  if (!text || audioPlaying || !window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  audioPlaying = true;
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = "en-GB";
-  utter.rate = 0.8;
-  utter.pitch = 1;
-  utter.volume = 1;
-  const enVoice = globalVoiceList.find(v => v.lang.startsWith("en-GB"));
-  if (enVoice) utter.voice = enVoice;
-  document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = true);
-  utter.onend = () => {
-    audioPlaying = false;
-    document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = false);
-  };
-  window.speechSynthesis.speak(utter);
-}
-
-//統一呼叫入口
-function playVoice(){
-    if(currentLang === "zh"){
-        playCnVoice(currentWord);
-    }else{
-        playEnVoice(currentWord);
-    }
-}
 //頁面切換
 function showPage(id){
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -256,22 +202,30 @@ function prevWord(){
     document.getElementById('showWord').innerText = currentWord;
 }
 
-//播放語音
+//播放總入口
 function playVoice(){
-    window.speechSynthesis.cancel();
-    let utter = new SpeechSynthesisUtterance(currentWord);
+    speakerBtn.disabled = true;
     if(currentLang === 'zh'){
-        //中文：廣東話 zh‑HK
-        utter.lang = 'zh‑HK';
+        // 回滾簡單版粵語 web speech（第一版邏輯）
+        window.speechSynthesis.cancel();
+        let utter = new SpeechSynthesisUtterance(currentWord);
+        utter.lang = 'zh-HK';
+        utter.onend = ()=>{ speakerBtn.disabled = false; };
+        window.speechSynthesis.speak(utter);
     }else{
-        //英文：Google翻譯常用 en‑US (Google TTS標準語言代碼)
-        utter.lang = 'en‑US';
+        //英文：有道TTS音頻接口，靜態頁可直接播放
+        const url = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(currentWord)}&type=1`;
+        audioEl.src = url;
+        audioEl.play();
+        audioEl.onended = ()=>{ speakerBtn.disabled = false; };
+        audioEl.onerror = ()=>{ speakerBtn.disabled = false; };
     }
-    window.speechSynthesis.speak(utter);
 }
 
 //返回首頁
 function goHome(){
+    window.speechSynthesis.cancel();
+    audioEl.pause();
     remainList = [];
     historyList = [];
     currentWord = "";
