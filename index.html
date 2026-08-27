@@ -154,9 +154,69 @@ const wordEn = [
 
 let currentLang = 'zh';
 let remainList = [];
-let historyList = []; //記錄已看過詞，用於上一題
+let historyList = [];
 let currentWord = "";
 
+//發音相關全域變數
+let globalVoiceList = [];
+let audioPlaying = false;
+
+//載入系統語音列表
+function loadVoices(){
+    globalVoiceList = window.speechSynthesis.getVoices();
+}
+window.speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+// ========== 重構粵語中文發音函數 ==========
+function playCnVoice(text) {
+  if (!text || audioPlaying || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  audioPlaying = true;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "zh-HK";
+  utter.rate = 0.95;
+  utter.pitch = 1;
+  utter.volume = 1;
+  //優先選粵語音色
+  const cantoneseVoice = globalVoiceList.find(v => v.lang.startsWith("zh-HK"));
+  if (cantoneseVoice) utter.voice = cantoneseVoice;
+  document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = true);
+  utter.onend = () => {
+    audioPlaying = false;
+    document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = false);
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+//英式英語發音
+function playEnVoice(text) {
+  if (!text || audioPlaying || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  audioPlaying = true;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "en-GB";
+  utter.rate = 0.8;
+  utter.pitch = 1;
+  utter.volume = 1;
+  const enVoice = globalVoiceList.find(v => v.lang.startsWith("en-GB"));
+  if (enVoice) utter.voice = enVoice;
+  document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = true);
+  utter.onend = () => {
+    audioPlaying = false;
+    document.querySelectorAll(".voice-btn").forEach(btn => btn.disabled = false);
+  };
+  window.speechSynthesis.speak(utter);
+}
+
+//統一呼叫入口
+function playVoice(){
+    if(currentLang === "zh"){
+        playCnVoice(currentWord);
+    }else{
+        playEnVoice(currentWord);
+    }
+}
 //頁面切換
 function showPage(id){
     document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
